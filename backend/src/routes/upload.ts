@@ -4,6 +4,6 @@ import { uploadFile } from '../controllers/upload';
 import { auth } from '../../middlewares/auth';
 
 const router = Router();
-router.post('/', auth, fileMiddleware.single('file') as any, uploadFile);
+router.post('/', auth, fileMiddleware.single('file'), uploadFile);
 
 export default router;

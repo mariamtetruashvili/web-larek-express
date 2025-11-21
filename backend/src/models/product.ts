@@ -37,8 +37,8 @@ productSchema.post('findOneAndDelete', async function (doc: IProduct | null) {
     try {
       await fs.unlink(filePath);
       console.log(`[Product Model Hook] Deleted file: ${filePath}`);
-    } catch (err: any) {
-      if (err.code !== 'ENOENT') {
+    } catch (err: unknown) {
+      if (err instanceof Error) {
         console.error(`[Product Model Hook] Error deleting file: ${filePath}`, err);
       }
     }

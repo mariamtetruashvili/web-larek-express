@@ -1,4 +1,4 @@
-import express, { RequestHandler } from 'express';
+import express from 'express';
 import mongoose from 'mongoose';
 import dotenv from 'dotenv';
 import path from 'path';
@@ -17,19 +17,21 @@ dotenv.config();
 const app = express();
 
 app.use(express.json());
-app.use(cookieParser() as unknown as RequestHandler);
+app.use(cookieParser());
 
 app.use(express.static(path.join(__dirname, 'public')));
 
-app.use(requestLogger as any);
+app.use(requestLogger);
+
 app.use(cors());
 app.use('/product', productRoutes);
 app.use('/order', orderRoutes);
 app.use('/auth', authRoutes);
 app.use('/upload', uploadRoutes);
-app.use(errors() as any);
 
-app.use(errorLogger as any);
+app.use(errors());
+
+app.use(errorLogger);
 
 app.use(errorHandler);
 

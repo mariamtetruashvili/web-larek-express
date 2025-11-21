@@ -7,50 +7,53 @@ import { createOrderValidator } from '../../validators/orderValidator';
 
 const router = Router();
 
-router.post(
-  '/',
-  celebrate(createOrderValidator) as any,
-  async (req, res, next) => {
-    try {
-      const { items, total } = req.body;
+interface OrderResponse {
+  id: string;
+  total: number;
+}
 
-      const products = await Product.find({ _id: { $in: items } });
+router.post('/', celebrate(createOrderValidator), async (req, res, next) => {
+  try {
+    const { items, total } = req.body;
 
-      if (products.length !== items.length) {
-        return next(new BadRequestError('One or more product IDs are invalid'));
-      }
+    const products = await Product.find({ _id: { $in: items } });
 
-      const invalidPriceProduct = products.find((p) => p.price === null);
-
-      if (invalidPriceProduct) {
-        return next(
-          new BadRequestError(
-            `Product "${invalidPriceProduct.title}" cannot be ordered because price is null`,
-          ),
-        );
-      }
-
-      const calculatedTotal = products.reduce(
-        (sum, p) => sum + (p.price ?? 0),
-        0,
-      );
-
-      if (calculatedTotal !== total) {
-        return next(
-          new BadRequestError('Total does not match sum of product prices'),
-        );
-      }
-
-      const orderId = faker.string.uuid();
-
-      return res.status(201).json({
-        id: orderId,
-        total,
-      } as any);
-    } catch (err) {
-      return next(err);
+    if (products.length !== items.length) {
+      return next(new BadRequestError('One or more product IDs are invalid'));
     }
-  },
-);
+
+    const invalidPriceProduct = products.find((p) => p.price === null);
+
+    if (invalidPriceProduct) {
+      return next(
+        new BadRequestError(
+          `Product "${invalidPriceProduct.title}" cannot be ordered because price is null`,
+        ),
+      );
+    }
+
+    const calculatedTotal = products.reduce(
+      (sum, p) => sum + (p.price ?? 0),
+      0,
+    );
+
+    if (calculatedTotal !== total) {
+      return next(
+        new BadRequestError('Total does not match sum of product prices'),
+      );
+    }
+
+    const orderId = faker.string.uuid();
+
+    const response: OrderResponse = {
+      id: orderId,
+      total,
+    };
+
+    return res.status(201).json(response);
+  } catch (err) {
+    return next(err);
+  }
+});
 
 export default router;

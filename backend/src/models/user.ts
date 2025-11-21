@@ -1,4 +1,5 @@
 import mongoose, { Schema, Document } from 'mongoose';
+import validator from 'validator';
 
 export interface IUser extends Document {
   name: string;
@@ -18,6 +19,10 @@ const userSchema = new Schema<IUser>({
     type: String,
     required: true,
     unique: true,
+    validate: {
+      validator: (v: string) => validator.isEmail(v),
+      message: (props: { value: string }) => `"${props.value}" is not a valid email`,
+    },
   },
   password: {
     type: String,
